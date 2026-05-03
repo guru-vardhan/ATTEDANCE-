@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>CSE Attendance | Teacher & Student Portals (Passkey: 5126)</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    :root {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f5f4f0;
+      --bg-tertiary: #eeece7;
+      --text-primary: #1a1a18;
+      --text-secondary: #6b6b67;
+      --border-light: rgba(0,0,0,0.1);
+      --border-medium: rgba(0,0,0,0.18);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --green-bg: #EAF3DE;
+      --green-text: #3B6D11;
+      --green-border: #97C459;
+      --red-bg: #FCEBEB;
+      --red-text: #A32D2D;
+      --blue-bg: #E6F1FB;
+      --blue-text: #185FA5;
+      --amber-bg: #FAEEDA;
+      --amber-text: #854F0B;
+    }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      min-height: 100vh;
+    }
+    .portal-selector {
+      display: flex;
+      gap: 2rem;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: var(--bg-tertiary);
+      flex-wrap: wrap;
+      padding: 2rem;
+    }
+    .portal-card {
+      background: var(--bg-primary);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      width: 320px;
+      text-align: center;
+      border: 1px solid var(--border-light);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .portal-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    .login-form {
+      background: var(--bg-primary);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      width: 360px;
+      margin: 2rem auto;
+    }
+    .login-form input {
+      width: 100%;
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-medium);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+    .btn {
+      padding: 8px 18px;
+      border-radius: var(--radius-md);
+      background: var(--bg-primary);
+      border: 0.5px solid var(--border-medium);
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .btn-primary {
+      background: var(--green-text);
+      color: var(--green-bg);
+      border: none;
+    }
+    .btn-danger {
+      color: var(--red-text);
+      border-color: var(--red-border);
+    }
+    .navbar {
+      background: var(--bg-primary);
+      padding: 0 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 56px;
+      border-bottom: 0.5px solid var(--border-light);
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4,1fr);
+      gap: 12px;
+      margin-bottom: 1.5rem;
+    }
+    .stat-card {
+      background: var(--bg-primary);
+      border-radius: var(--radius-lg);
+      padding: 1rem;
+    }
+    .att-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .att-table th, .att-table td {
+      padding: 10px 8px;
+      border-bottom: 0.5px solid var(--border-light);
+      text-align: left;
+    }
+    .badge {
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+    .badge-present { background: var(--green-bg); color: var(--green-text); }
+    .badge-absent { background: var(--red-bg); color: var(--red-text); }
+    .badge-late { background: var(--amber-bg); color: var(--amber-text); }
+    .student-passkey {
+      font-family: monospace;
+      background: var(--bg-tertiary);
+      padding: 2px 6px;
+      border-radius: 12px;
+    }
+    .back-btn {
+      margin-bottom: 1rem;
+      display: inline-block;
+      cursor: pointer;
+      color: var(--blue-text);
+    }
+    @media (max-width:640px){
+      .stat-grid{ grid-template-columns: repeat(2,1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LANDING PAGE: TWO PORTALS -->
+<div id="landingPage" class="portal-selector">
+  <div class="portal-card" onclick="showTeacherLogin()">
+    <h2>👩‍🏫 Teacher Portal</h2>
+    <p>Master access · Manage all students & attendance</p>
+  </div>
+  <div class="portal-card" onclick="showStudentLogin()">
+    <h2>🎓 Student Portal</h2>
+    <p>Login with Student ID and passkey: <strong>5126</strong></p>
+  </div>
+</div>
+
+<!-- TEACHER LOGIN FORM -->
+<div id="teacherLoginForm" style="display:none;">
+  <div class="login-form">
+    <span class="back-btn" onclick="showLanding()">← Back</span>
+    <h3>🔐 Teacher Access</h3>
+    <input type="password" id="teacherMasterKey" placeholder="Master Passkey">
+    <button class="btn btn-primary" onclick="verifyTeacher()">Login</button>
+    <p style="font-size:12px; margin-top:10px;">Demo key: <strong>TEACH@CSE2025</strong></p>
+    <div id="teacherError" style="color:var(--red-text); font-size:12px;"></div>
+  </div>
+</div>
+
+<!-- STUDENT LOGIN FORM -->
+<div id="studentLoginForm" style="display:none;">
+  <div class="login-form">
+    <span class="back-btn" onclick="showLanding()">← Back</span>
+    <h3>🎓 Student Login</h3>
+    <input type="text" id="studentLoginId" placeholder="Student ID (e.g. CSE001)">
+    <input type="password" id="studentLoginPasskey" placeholder="Passkey (default: 5126)">
+    <button class="btn btn-primary" onclick="verifyStudent()">Login</button>
+    <div id="studentLoginError" style="color:var(--red-text); font-size:12px;"></div>
+  </div>
+</div>
+
+<!-- TEACHER DASHBOARD -->
+<div id="teacherDashboard" style="display:none;">
+  <nav class="navbar">
+    <div><strong>📋 Teacher Dashboard | CSE Attendance Pro</strong></div>
+    <button class="btn" onclick="logoutToLanding()">🚪 Exit</button>
+  </nav>
+  <div class="container">
+    <div class="tabs" style="display:flex; gap:4px; margin-bottom:1rem;">
+      <button class="tab active" onclick="switchTeacherTab('mark')">Mark Attendance</button>
+      <button class="tab" onclick="switchTeacherTab('report')">Reports</button>
+      <button class="tab" onclick="switchTeacherTab('students')">Manage Students</button>
+    </div>
+    <div id="teacherMarkTab">
+      <div class="stat-grid" id="teacherStats"></div>
+      <div class="card" style="background:var(--bg-primary); padding:1rem; border-radius:12px;">
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:1rem;">
+          <select id="teacherClassSelect"></select>
+          <input type="date" id="teacherDate">
+          <button class="btn" onclick="markAllStudents('present')">All Present</button>
+          <button class="btn" onclick="markAllStudents('absent')">All Absent</button>
+          <button class="btn btn-primary" onclick="saveTeacherAttendance()">Save</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="att-table"><thead><tr><th>Student ID</th><th>Name</th><th>Class</th><th>Status</th></tr></thead><tbody id="teacherMarkTbody"></tbody></table>
+        </div>
+        <div style="margin-top:1rem; background:var(--bg-secondary); padding:1rem; border-radius:12px;">
+          <strong>Student self check‑in (using ID+DOB for identity)</strong><br>
+          <input type="text" id="selfStudentId" placeholder="Student ID">
+          <input type="date" id="selfDob" placeholder="Date of Birth">
+          <select id="selfStatus"><option value="present">Present</option><option value="late">Late</option><option value="absent">Absent</option></select>
+          <button class="btn" onclick="studentSelfCheckinFromTeacher()">Record</button>
+        </div>
+      </div>
+    </div>
+    <div id="teacherReportTab" style="display:none;"></div>
+    <div id="teacherStudentsTab" style="display:none;">
+      <div class="card" style="background:var(--bg-primary); padding:1rem;">
+        <h4>Add New Student (initial passkey = 5126)</h4>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="newStudentName" placeholder="Full Name">
+          <select id="newStudentClass"></select>
+          <input type="date" id="newStudentDob">
+          <button class="btn btn-primary" onclick="addNewStudent()">Add Student</button>
+        </div>
+        <div style="overflow-x:auto; margin-top:1rem;">
+          <table class="att-table"><thead><tr><th>#</th><th>Student Code</th><th>Name</th><th>Class</th><th>DOB</th><th>Current Passkey</th><th>Attendance %</th><th></th></tr></thead><tbody id="teacherManageTbody"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STUDENT DASHBOARD -->
+<div id="studentDashboard" style="display:none;">
+  <nav class="navbar">
+    <div><strong>🎓 Student Portal</strong></div>
+    <button class="btn" onclick="logoutToLanding()">Logout</button>
+  </nav>
+  <div class="container">
+    <div class="card" style="background:var(--bg-primary); padding:1.5rem; border-radius:12px;">
+      <h3 id="studentNameDisplay"></h3>
+      <p><strong>Student ID:</strong> <span id="studentIdDisplay"></span> | <strong>Class:</strong> <span id="studentClassDisplay"></span></p>
+      <div class="stat-grid" style="margin-top:1rem;">
+        <div class="stat-card"><div>Total Days Recorded</div><div id="studentTotalDays">0</div></div>
+        <div class="stat-card"><div>Attendance % (P+L)</div><div id="studentPercent">0%</div></div>
+        <div class="stat-card"><div>Present</div><div id="studentPresentCount">0</div></div>
+        <div class="stat-card"><div>Late</div><div id="studentLateCount">0</div></div>
+      </div>
+      <h4>📅 Daily Records (last 15 days)</h4>
+      <div style="overflow-x:auto;"><table class="att-table" id="studentHistoryTable"><thead><tr><th>Date</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+      
+      <!-- Change Passkey with OTP -->
+      <div style="margin-top:2rem; border-top:1px solid var(--border-light); padding-top:1rem;">
+        <h4>🔑 Change your passkey</h4>
+        <p style="font-size:13px;">Request OTP (demo: displayed on screen) → then set new passkey</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button class="btn" onclick="requestOtpForStudent()">Request OTP</button>
+          <input type="text" id="otpCodeInput" placeholder="Enter OTP" style="width:120px;">
+          <input type="password" id="newPasskeyInput" placeholder="New Passkey">
+          <button class="btn btn-primary" onclick="verifyOtpAndUpdatePasskey()">Update Passkey</button>
+        </div>
+        <div id="otpMessage" style="margin-top:8px; font-size:13px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ---------- GLOBAL DATA (localStorage) ----------
+  let students = [];
+  let attendance = {};
+  let nextId = 1;
+  let loggedInStudent = null;
+  let otpStore = {};
+  const MASTER_KEY = "TEACH@CSE2025";
+  const DEFAULT_PASSKEY = "5126";
+
+  function generateStudentCode(idx) { return `CSE${String(idx).padStart(3,'0')}`; }
+
+  function loadData() {
+    const storedStudents = localStorage.getItem("cse_attendance_students");
+    const storedAttendance = localStorage.getItem("cse_attendance_records");
+    
+    if (storedStudents) {
+      students = JSON.parse(storedStudents);
+      // *** FORCE EVERY STUDENT'S PASSKEY TO "5126" (fix old data) ***
+      let changed = false;
+      for (let s of students) {
+        if (s.currentPasskey !== DEFAULT_PASSKEY) {
+          s.currentPasskey = DEFAULT_PASSKEY;
+          changed = true;
+        }
+      }
+      if (changed) {
+        localStorage.setItem("cse_attendance_students", JSON.stringify(students));
+      }
+      nextId = (students.reduce((max,s)=>Math.max(max,s.id),0) + 1);
+    } else {
+      // generate 200 demo students with passkey = "5126"
+      students = [];
+      const classes = ["CSE-1","CSE-2","CSE-3","CSE-4","CSE-5","CSE-6","CSE-7","CSE-8"];
+      const firstNames = ["Aarav","Vihaan","Ananya","Diya","Advik","Kabir","Arjun","Ishaan","Sai","Reyansh","Anaya","Saanvi","Shaurya","Myra","Rudra","Aaradhya","Dhruv","Navya","Ayaan","Sara","Aryan","Ishita","Krishna","Fatima","Rohan","Neha","Tanvi","Samaira"];
+      const lastNames = ["Sharma","Reddy","Patel","Nair","Iyer","Rao","Das","Kumar","Singh","Gupta","Joshi","Verma","Khan","Mehta"];
+      let idx = 1;
+      for (let cls of classes) {
+        for(let i=0;i<25;i++){
+          const name = `${firstNames[(idx*7)%firstNames.length]} ${lastNames[(idx*13)%lastNames.length]}`;
+          const year = 2004 + Math.floor(Math.random()*5);
+          const month = String(1+Math.floor(Math.random()*12)).padStart(2,'0');
+          const day = String(1+Math.floor(Math.random()*28)).padStart(2,'0');
+          const dob = `${year}-${month}-${day}`;
+          const studentCode = generateStudentCode(idx);
+          students.push({ id: idx, studentCode, name, cls, dob, currentPasskey: DEFAULT_PASSKEY });
+          idx++;
+        }
+      }
+      nextId = idx;
+      localStorage.setItem("cse_attendance_students", JSON.stringify(students));
+    }
+
+    if (storedAttendance) {
+      attendance = JSON.parse(storedAttendance);
+    } else {
+      attendance = {};
+      const today = new Date().toISOString().split('T')[0];
+      for(let i=1;i<=20;i++){
+        let d = new Date(); d.setDate(d.getDate()-i);
+        let dateStr = d.toISOString().split('T')[0];
+        if(dateStr===today) continue;
+        for(let s of students){
+          let r = Math.random();
+          let status = r<0.65 ? "present" : (r<0.8 ? "absent" : "late");
+          attendance[`${dateStr}_${s.id}`] = status;
+        }
+      }
+      saveAttendance();
+    }
+  }
+
+  function saveStudents() { localStorage.setItem("cse_attendance_students", JSON.stringify(students)); }
+  function saveAttendance() { localStorage.setItem("cse_attendance_records", JSON.stringify(attendance)); }
+
+  // LANDING & LOGIC
+  function showLanding() {
+    document.getElementById("landingPage").style.display = "flex";
+    document.getElementById("teacherLoginForm").style.display = "none";
+    document.getElementById("studentLoginForm").style.display = "none";
+    document.getElementById("teacherDashboard").style.display = "none";
+    document.getElementById("studentDashboard").style.display = "none";
+  }
+  function showTeacherLogin() {
+    document.getElementById("landingPage").style.display = "none";
+    document.getElementById("teacherLoginForm").style.display = "block";
+  }
+  function showStudentLogin() {
+    document.getElementById("landingPage").style.display = "none";
+    document.getElementById("studentLoginForm").style.display = "block";
+  }
+  function verifyTeacher() {
+    let key = document.getElementById("teacherMasterKey").value;
+    if(key === MASTER_KEY){
+      loadData();
+      initTeacherDashboard();
+      document.getElementById("teacherLoginForm").style.display = "none";
+      document.getElementById("teacherDashboard").style.display = "block";
+    } else {
+      document.getElementById("teacherError").innerText = "Invalid master passkey";
+    }
+  }
+  function verifyStudent() {
+    let sid = document.getElementById("studentLoginId").value.trim();
+    let pass = document.getElementById("studentLoginPasskey").value;
+    let student = students.find(s => s.studentCode === sid && s.currentPasskey === pass);
+    if(student){
+      loggedInStudent = student;
+      initStudentDashboard(student);
+      document.getElementById("studentLoginForm").style.display = "none";
+      document.getElementById("studentDashboard").style.display = "block";
+    } else {
+      document.getElementById("studentLoginError").innerText = "Invalid Student ID or Passkey (default = 5126)";
+    }
+  }
+  function logoutToLanding() {
+    loggedInStudent = null;
+    showLanding();
+  }
+
+  // ---------- TEACHER DASHBOARD ----------
+  function initTeacherDashboard() {
+    populateTeacherSelectors();
+    document.getElementById("teacherDate").value = new Date().toISOString().split('T')[0];
+    renderTeacherMarkTable();
+    renderTeacherReport();
+    renderTeacherManageTable();
+  }
+  function populateTeacherSelectors() {
+    let classOpts = '<option value="all">All Classes</option>'+["CSE-1","CSE-2","CSE-3","CSE-4","CSE-5","CSE-6","CSE-7","CSE-8"].map(c=>`<option>${c}</option>`).join('');
+    document.getElementById("teacherClassSelect").innerHTML = classOpts;
+    document.getElementById("newStudentClass").innerHTML = ["CSE-1","CSE-2","CSE-3","CSE-4","CSE-5","CSE-6","CSE-7","CSE-8"].map(c=>`<option>${c}</option>`).join('');
+  }
+  function renderTeacherMarkTable() {
+    let filter = document.getElementById("teacherClassSelect").value;
+    let date = document.getElementById("teacherDate").value;
+    let filtered = filter==='all' ? students : students.filter(s=>s.cls===filter);
+    let tbody = document.getElementById("teacherMarkTbody");
+    tbody.innerHTML = filtered.map(s=>{
+      let status = attendance[`${date}_${s.id}`] || "";
+      return `<tr>
+        <td>${s.studentCode}</td>
+        <td>${s.name}</td>
+        <td>${s.cls}</td>
+        <td><div style="display:flex;gap:5px;">
+          <button class="btn ${status==='present'?'btn-primary':''}" onclick="setStudentStatus(${s.id},'present')">P</button>
+          <button class="btn ${status==='absent'?'btn-danger':''}" onclick="setStudentStatus(${s.id},'absent')">A</button>
+          <button class="btn ${status==='late'?'':''}" onclick="setStudentStatus(${s.id},'late')">L</button>
+        </div></td>
+      </tr>`;
+    }).join('');
+    updateTeacherStats(date);
+  }
+  function setStudentStatus(sid, status){
+    let date = document.getElementById("teacherDate").value;
+    attendance[`${date}_${sid}`] = status;
+    saveAttendance();
+    renderTeacherMarkTable();
+  }
+  function markAllStudents(status){
+    let filter = document.getElementById("teacherClassSelect").value;
+    let date = document.getElementById("teacherDate").value;
+    let list = filter==='all' ? students : students.filter(s=>s.cls===filter);
+    list.forEach(s=> attendance[`${date}_${s.id}`] = status);
+    saveAttendance();
+    renderTeacherMarkTable();
+  }
+  function updateTeacherStats(date){
+    let present=0,absent=0,late=0;
+    students.forEach(s=>{
+      let v = attendance[`${date}_${s.id}`];
+      if(v==='present') present++; else if(v==='absent') absent++; else if(v==='late') late++;
+    });
+    document.getElementById("teacherStats").innerHTML = `<div class="stat-card">Total: ${students.length}</div><div class="stat-card">Present: ${present}</div><div class="stat-card">Absent: ${absent}</div><div class="stat-card">Late: ${late}</div>`;
+  }
+  function saveTeacherAttendance(){ saveAttendance(); alert("Attendance saved"); }
+  function studentSelfCheckinFromTeacher(){
+    let sid = document.getElementById("selfStudentId").value.trim();
+    let dob = document.getElementById("selfDob").value;
+    let status = document.getElementById("selfStatus").value;
+    let student = students.find(s=> s.studentCode === sid && s.dob === dob);
+    if(!student){ alert("Invalid ID or DOB"); return; }
+    let date = new Date().toISOString().split('T')[0];
+    attendance[`${date}_${student.id}`] = status;
+    saveAttendance();
+    renderTeacherMarkTable();
+    alert(`${student.name} marked ${status}`);
+  }
+  function renderTeacherReport(){
+    let filter = document.getElementById("teacherClassSelect").value;
+    let filtered = filter==='all' ? students : students.filter(s=>s.cls===filter);
+    let dates = [...new Set(Object.keys(attendance).map(k=>k.split('_')[0]))].sort().reverse().slice(0,12);
+    let html = `<table class="att-table"><tr><th>Student</th><th>%</th>${dates.map(d=>`<th>${d.slice(5)}</th>`).join('')}</tr>`;
+    for(let s of filtered){
+      let total=0, present=0, late=0;
+      for(let [k,v] of Object.entries(attendance)){
+        if(k.endsWith(`_${s.id}`)){ total++; if(v==='present') present++; else if(v==='late') late++; }
+      }
+      let rate = total ? Math.round(((present+late)/total)*100):0;
+      let dayCells = dates.map(d=>{ let st = attendance[`${d}_${s.id}`]; return `<td>${st ? st[0].toUpperCase() : '—'}</td>`; }).join('');
+      html += `<tr><td>${s.name}</td><td>${rate}% (${total})</td>${dayCells}</tr>`;
+    }
+    html += `</table>`;
+    document.getElementById("teacherReportTab").innerHTML = html;
+  }
+  function renderTeacherManageTable(){
+    let tbody = document.getElementById("teacherManageTbody");
+    tbody.innerHTML = students.map((s,idx)=>{
+      let total=0, pLate=0;
+      for(let [k,v] of Object.entries(attendance)) if(k.endsWith(`_${s.id}`)){ total++; if(v==='present'||v==='late') pLate++; }
+      let rate = total ? Math.round((pLate/total)*100) : 0;
+      return `<td>
+        <td>${idx+1}</td>
+        <td>${s.studentCode}</td>
+        <td>${s.name}</td>
+        <td>${s.cls}</td>
+        <td>${s.dob}</td>
+        <td><span class="student-passkey">${s.currentPasskey}</span></td>
+        <td>${rate}%</td>
+        <td><button class="btn btn-danger" onclick="removeStudentById(${s.id})">Remove</button></td>
+      </tr>`;
+    }).join('');
+  }
+  function addNewStudent(){
+    let name = document.getElementById("newStudentName").value.trim();
+    let cls = document.getElementById("newStudentClass").value;
+    let dob = document.getElementById("newStudentDob").value;
+    if(!name || !dob){ alert("Name and DOB required"); return; }
+    let newId = nextId++;
+    let studentCode = generateStudentCode(students.length+1);
+    students.push({ id:newId, studentCode, name, cls, dob, currentPasskey: DEFAULT_PASSKEY });
+    saveStudents();
+    renderTeacherManageTable();
+    renderTeacherMarkTable();
+    alert(`Student added. Default passkey = 5126`);
+  }
+  function removeStudentById(id){
+    if(!confirm("Remove student? All records lost.")) return;
+    students = students.filter(s=>s.id !== id);
+    for(let k in attendance) if(k.endsWith(`_${id}`)) delete attendance[k];
+    saveStudents(); saveAttendance();
+    renderTeacherManageTable(); renderTeacherMarkTable(); renderTeacherReport();
+  }
+  function switchTeacherTab(tab){
+    document.getElementById("teacherMarkTab").style.display = tab==='mark'?'block':'none';
+    document.getElementById("teacherReportTab").style.display = tab==='report'?'block':'none';
+    document.getElementById("teacherStudentsTab").style.display = tab==='students'?'block':'none';
+    if(tab==='report') renderTeacherReport();
+  }
+  
+  // ---------- STUDENT DASHBOARD ----------
+  function initStudentDashboard(student){
+    document.getElementById("studentNameDisplay").innerHTML = `👋 ${student.name}`;
+    document.getElementById("studentIdDisplay").innerText = student.studentCode;
+    document.getElementById("studentClassDisplay").innerText = student.cls;
+    renderStudentAttendanceHistory(student);
+  }
+  function renderStudentAttendanceHistory(student){
+    let records = [];
+    for(let [key, val] of Object.entries(attendance)){
+      if(key.endsWith(`_${student.id}`)){
+        let date = key.split('_')[0];
+        records.push({date, status:val});
+      }
+    }
+    records.sort((a,b)=>b.date.localeCompare(a.date));
+    let total = records.length;
+    let present = records.filter(r=>r.status==='present').length;
+    let late = records.filter(r=>r.status==='late').length;
+    let percent = total ? Math.round(((present+late)/total)*100) : 0;
+    document.getElementById("studentTotalDays").innerText = total;
+    document.getElementById("studentPercent").innerText = percent+"%";
+    document.getElementById("studentPresentCount").innerText = present;
+    document.getElementById("studentLateCount").innerText = late;
+    let historyHtml = records.slice(0,15).map(r=>`<tr><td>${r.date}</td><td><span class="badge badge-${r.status}">${r.status.toUpperCase()}</span></td></tr>`).join('');
+    document.getElementById("studentHistoryTable").querySelector("tbody").innerHTML = historyHtml;
+  }
+  function requestOtpForStudent(){
+    if(!loggedInStudent){ alert("Session expired"); return; }
+    let otp = Math.floor(100000 + Math.random()*900000).toString();
+    let expiry = Date.now() + 5*60*1000;
+    otpStore[loggedInStudent.id] = { otp, expiry };
+    document.getElementById("otpMessage").innerHTML = `📧 One‑Time Password: <strong>${otp}</strong> (valid 5 min)`;
+    alert(`Your OTP is: ${otp}\nUse it to change your passkey.`);
+  }
+  function verifyOtpAndUpdatePasskey(){
+    let enteredOtp = document.getElementById("otpCodeInput").value.trim();
+    let newPass = document.getElementById("newPasskeyInput").value.trim();
+    if(!enteredOtp || !newPass){
+      document.getElementById("otpMessage").innerHTML = "❌ Enter OTP and new passkey";
+      return;
+    }
+    let stored = otpStore[loggedInStudent.id];
+    if(!stored || Date.now() > stored.expiry){
+      document.getElementById("otpMessage").innerHTML = "❌ OTP expired or not requested";
+      return;
+    }
+    if(stored.otp !== enteredOtp){
+      document.getElementById("otpMessage").innerHTML = "❌ Invalid OTP";
+      return;
+    }
+    let studentIdx = students.findIndex(s=>s.id === loggedInStudent.id);
+    if(studentIdx !== -1){
+      students[studentIdx].currentPasskey = newPass;
+      loggedInStudent.currentPasskey = newPass;
+      saveStudents();
+      document.getElementById("otpMessage").innerHTML = "✅ Passkey updated successfully! Use new passkey next login.";
+      delete otpStore[loggedInStudent.id];
+      document.getElementById("otpCodeInput").value = "";
+      document.getElementById("newPasskeyInput").value = "";
+    }
+  }
+
+  // Expose global functions
+  window.showLanding = showLanding;
+  window.showTeacherLogin = showTeacherLogin;
+  window.showStudentLogin = showStudentLogin;
+  window.verifyTeacher = verifyTeacher;
+  window.verifyStudent = verifyStudent;
+  window.logoutToLanding = logoutToLanding;
+  window.setStudentStatus = setStudentStatus;
+  window.markAllStudents = markAllStudents;
+  window.saveTeacherAttendance = saveTeacherAttendance;
+  window.studentSelfCheckinFromTeacher = studentSelfCheckinFromTeacher;
+  window.renderTeacherReport = renderTeacherReport;
+  window.switchTeacherTab = switchTeacherTab;
+  window.addNewStudent = addNewStudent;
+  window.removeStudentById = removeStudentById;
+  window.requestOtpForStudent = requestOtpForStudent;
+  window.verifyOtpAndUpdatePasskey = verifyOtpAndUpdatePasskey;
+  window.renderTeacherMarkTable = renderTeacherMarkTable;
+  
+  loadData();
+</script>
+</body>
+</html>
